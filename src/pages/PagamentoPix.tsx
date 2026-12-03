@@ -93,6 +93,21 @@ export default function PagamentoPix() {
           }, { eventID: paymentId });
         }
 
+        // Google Ads — conversão de compra no momento da aprovação do PIX,
+        // antes do redirecionamento: o window.location.href abaixo recarrega
+        // a página e a PaymentSuccessPage perde o location.state, então a
+        // conversão do PIX nunca disparava. Vale para os dois destinos
+        // (sucesso e documentos, caminho da física). O transaction_id é o
+        // mesmo da PaymentSuccessPage (id do pagamento): sem contagem dupla.
+        if (typeof window.gtag === 'function' && paymentId && amount > 0) {
+          window.gtag('event', 'conversion', {
+            send_to: 'AW-18167800155/wkviCI-zia8cENvCitdD',
+            value: amount,
+            currency: 'BRL',
+            transaction_id: paymentId,
+          });
+        }
+
         toast.success(successMessage || "Pagamento confirmado!");
         setTimeout(() => {
           window.location.href = returnTo || "/upload-documentos";
